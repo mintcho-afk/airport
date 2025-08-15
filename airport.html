@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Distance Calculator</title>
+    <link rel="stylesheet" href="airport.css" 
+</head>
+<div id="wrapper"
+<body>
+    <h1>Airport Distance Calculator</h1>
+    <p>
+        Enter the number of legs and the ground speed (knots):
+    </p>
+    <input type="number" id="numLegs" min="1">
+    <input type="number" id="groundSpeed" min="1">
+    <button onclick="calculateDistances()">Calculate</button>
+    <table id="itinerary"class="styled-table">
+        <thead>
+            <tr class="active-row">
+                <th>Leg</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Distance (nm)</th>
+                <th>Time (mins)</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr class="active-row">
+                <td colspan="3">Total</td>
+                <td id="totalDistance"></td>
+                <td id="totalTime"></td>
+            </tr>
+        </tfoot>
+    </table>
+    
+
+
+    <script>
+        const database = [
+            { id: 1, code: 'ATL', latitude: 33.6333, longitude: -84.4167, magVariation: -2, elevation: 1026 },
+            { id: 2, code: 'BOS', latitude: 42.3500, longitude: -71.0000, magVariation: -16, elevation: 19 },
+            { id: 3, code: 'CLE', latitude: 41.4000, longitude: -81.8500, magVariation: -6, elevation: 791 },
+            { id: 4, code: 'DFW', latitude: 32.8833, longitude: -97.0333, magVariation: 6, elevation: 603 },
+            { id: 5, code: 'DTW', latitude: 42.2000, longitude: -83.3333, magVariation: -6, elevation: 640 },
+            { id: 6, code: 'IAD', latitude: 38.9333, longitude: -77.4500, magVariation: -9, elevation: 313 },
+            { id: 7, code: 'IAH', latitude: 29.9667, longitude: -95.3333, magVariation: 5, elevation: 97 },
+            { id: 8, code: 'JFK', latitude: 40.6333, longitude: -73.7667, magVariation: -14, elevation: 13 },
+            { id: 9, code: 'LAS', latitude: 36.0667, longitude: -115.1500, magVariation: 15, elevation: 2181 },
+            { id: 10, code: 'LAX', latitude: 33.9333, longitude: -118.4000, magVariation: 14, elevation: 126 },
+            { id:11, code: 'MCO', latitude: 28.4167, longitude: -81.3167, magVariation: -3, elevation: 96 },
+            { id: 12, code: 'MIA', latitude: 25.7833, longitude: -80.2833, magVariation: -5, elevation: 8 },
+            { id: 13, code: 'MSP', latitude: 44.8667, longitude: -93.2167, magVariation: 2, elevation: 841 },
+            { id: 14, code: 'ORD', latitude: 41.9667, longitude: -87.9000, magVariation: 2, elevation: 668 },
+            { id: 15, code: 'PDX', latitude: 45.5833, longitude: -122.5830, magVariation: 20, elevation: 30 },
+            { id: 16, code: 'PIT', latitude: 40.4833, longitude: -80.2333, magVariation: -7, elevation: 1204 },
+            { id: 17, code: 'SEA', latitude: 47.4333, longitude: -122.3000, magVariation: 20, elevation: 429 },
+            { id: 18, code: 'SFO', latitude: 37.6167, longitude: -122.3670, magVariation: 17, elevation: 11 },
+            { id: 19, code: 'SLC', latitude: 40.7833, longitude: -111.9670, magVariation: 14, elevation: 4227 },
+            { id: 20, code: 'STL', latitude: 38.7333, longitude: -90.3500, magVariation: 2, elevation: 604 },
+        ];
+
+        function calculateDistances() {
+            const numLegs = parseInt(document.getElementById('numLegs').value);
+            const groundSpeed = parseInt(document.getElementById('groundSpeed').value);
+            const selectedAirports = [];
+            let totalDistance = 0;
+            let totalTime = 0;
+
+            for (let i = 0; i < numLegs + 1; i++) {
+                const airportIndex = prompt(`Enter airport ${i + 1} (1-${database.length}): `) - 1;
+                selectedAirports.push(database[airportIndex]);
+            }
+
+            const tbody = document.getElementById('itinerary').getElementsByTagName('tbody')[0];
+
+            for (let i = 0; i < numLegs; i++) {
+                const from = selectedAirports[i];
+                const to = selectedAirports[i + 1];
+
+                const distance = haversineDistance(from.latitude, from.longitude, to.latitude, to.longitude);
+                const time = Math.ceil(distance / groundSpeed);
+
+                const row = tbody.insertRow();
+                row.insertCell().textContent = i + 1;
+                row.insertCell().textContent = from.code;
+                row.insertCell().textContent = to.code;
+                row.insertCell().textContent = distance.toFixed(1);
+                row.insertCell().textContent = time;
+
+                totalDistance += distance;
+                totalTime += time;
+            }
+
+            document.getElementById('totalDistance').textContent = totalDistance.toFixed(1);
+            document.getElementById('totalTime').textContent = totalTime;
+        }
+
+        function haversineDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radius of the earth in km
+            const dLat = deg2rad(lat2 - lat1);
+            const dLon = deg2rad(lon2 - lon1);
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2)
+            ;
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function deg2rad(deg) {
+            return deg * (Math.PI / 180)
+        }
+    </script>
+    <h2>
+        Airport based on Airports.csv
+    </h2>
+    <a href="https://gyazo.com/a55769e4bcf45a3907d84981b92c008b"><img src="https://i.gyazo.com/a55769e4bcf45a3907d84981b92c008b.png" alt="Image from Gyazo" width="288.5"/></a>
+</body>
+</div>
+</html>
